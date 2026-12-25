@@ -94,10 +94,14 @@ void lepasPaket(adrKurir K, adrPaket P) {
 }
 
 void hapusPaket(adrPaket &P) {
-    // I.S. P ada di list dan sudah dihapus dari BST  F.S. P dibebaskan
-    lepasPaket(P->kurir, P);
-    delete P;
-    P = NULL;
+    // I.S. P terdefinisi dan sudah dihapus dari BST  F.S. P lepas dari kurir lalu dibebaskan
+    if (P != NULL) {
+        if (P->kurir != NULL) {
+            lepasPaket(P->kurir, P);
+        }
+        delete P;
+        P = NULL;
+    }
 }
 
 void hapusKurir(ListKurir &L, adrKurir &K) {
@@ -163,12 +167,15 @@ string namaStatus(int status) {
 }
 
 bool lanjutStatus(adrPaket P) {
-    // I.S. P terdefinisi  F.S. status naik tepat satu tahap, false jika sudah diterima
+    // I.S. P terdefinisi  F.S. status naik satu tahap; jika DITERIMA, jumlahDiterima naik dan paket lepas dari kurir
     bool berhasil = false;
-    if (P->info.status < DITERIMA) {
+    if (P != NULL && P->info.status < DITERIMA) {
         P->info.status++;
         if (P->info.status == DITERIMA) {
-            P->kurir->jumlahDiterima++;
+            if (P->kurir != NULL) {
+                P->kurir->jumlahDiterima++;
+                lepasPaket(P->kurir, P);
+            }
         }
         berhasil = true;
     }

@@ -1,5 +1,4 @@
 #include "mll.h"
-#include <cstdlib>
 
 // I.S. L sembarang
 // F.S. L kosong
@@ -226,22 +225,25 @@ string namaStatus(int status) {
 }
 
 // I.S. L dan root terdefinisi
-// F.S. status naik satu tahap di MLL dan BST; jika Diterima, paket dihapus dari kurir
+// F.S. jika status belum DITERIMA, status naik satu tahap di MLL dan BST; jika Diterima, paket dihapus dari kurir
 bool lanjutStatus(ListKurir &L, adrNode &root, string resi) {
     adrPaket P = cariPaket(L, resi);
     adrNode N = searchBST(root, resi);
-    bool berhasil = P != NULL && N != NULL;
+    bool berhasil = (P != NULL && N != NULL && P->info.status < DITERIMA);
     if (berhasil) {
         P->info.status++;
         N->status = P->info.status;
         if (P->info.status == DITERIMA) {
-            P->kurir->jumlahDiterima++;
+            if (P->kurir != NULL) {
+                P->kurir->jumlahDiterima++;
+            }
             N->idKurir = "-";   // node BST tetap ada untuk pelacakan
             hapusPaket(P);
         }
     }
     return berhasil;
 }
+
 
 // I.S. a dan b terdefinisi
 // F.S. true jika sama tanpa melihat huruf besar/kecil
@@ -316,11 +318,21 @@ void lacakPaket(ListKurir L, adrNode root, string resi) {
         cout << resi << " : " << namaStatus(N->status) << " (sudah tidak di daftar kurir)" << endl;
     } else {
         adrKurir K = cariKurir(L, N->idKurir);
-        tampilPaket(cariPaket(L, resi));
-        cout << "Dibawa oleh: " << K->info.id << " " << K->info.nama
-             << " (" << K->info.wilayah << ")" << endl;
+        adrPaket P = cariPaket(L, resi);
+        if (P != NULL) {
+            tampilPaket(P);
+        } else {
+            cout << "Detail paket tidak ditemukan di MLL." << endl;
+        }
+        if (K != NULL) {
+            cout << "Dibawa oleh: " << K->info.id << " " << K->info.nama
+                 << " (" << K->info.wilayah << ")" << endl;
+        } else {
+            cout << "Data kurir tidak ditemukan." << endl;
+        }
     }
 }
+
 
 // I.S. L terdefinisi
 // F.S. tiap kurir dan paketnya tercetak
@@ -443,7 +455,7 @@ void isiDummy(ListKurir &L, adrNode &root) {
         p.resi = string(1, char('A' + i)) + string(1, char('1' + j));
         p.penerima = orang[j];
         p.alamat = wil[i] + " No." + string(1, char('1' + j));
-        p.berat = rand() % 5 + 1;
+        p.berat = (n % 5) + 1;
         tambahPaket(L, root, "K0" + string(1, char('1' + i)), p);
     }
 }

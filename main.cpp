@@ -10,7 +10,15 @@ using namespace std;
 // I.S.: -
 // F.S.: Menu utama aplikasi tercetak ke layar
 void tampilMenu() {
-    cout << "\n==========================================" << endl;
+    cout << R"(
+██╗  ██╗██╗   ██╗██████╗ ██╗██████╗ ██╗  ██╗██╗   ██╗
+██║ ██╔╝██║   ██║██╔══██╗██║██╔══██╗██║ ██╔╝██║   ██║
+█████╔╝ ██║   ██║██████╔╝██║██████╔╝█████╔╝ ██║   ██║
+██╔═██╗ ██║   ██║██╔══██╗██║██╔══██╗██╔═██╗ ██║   ██║
+██║  ██╗╚██████╔╝██║  ██║██║██║  ██║██║  ██╗╚██████╔╝
+╚═╝  ╚═╝ ╚═════╝ ╚═╝  ╚═╝╚═╝╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝ 
+)" << endl;
+    cout << "==========================================" << endl;
     cout << "      SISTEM PENGIRIMAN (MLL + BST)       " << endl;
     cout << "==========================================" << endl;
     cout << "1.  Tambah Kurir" << endl;
@@ -29,54 +37,6 @@ void tampilMenu() {
     cout << "0.  Keluar" << endl;
     cout << "==========================================" << endl;
     cout << "Pilih menu: ";
-}
-
-// I.S.: L dan root terdefinisi (boleh kosong)
-// F.S.: 6 kurir dan 40 paket resi unik ditambahkan ke L dan BST (jika belum ada)
-void muatDataDummy(ListKurir &L, adrNode &root) {
-    Kurir daftarKurir[6] = {
-        {"K01", "Budi Santoso", "Jakarta"},
-        {"K02", "Siti Rahma", "Bandung"},
-        {"K03", "Andi Wijaya", "Surabaya"},
-        {"K04", "Dewi Lestari", "Yogyakarta"},
-        {"K05", "Rizky Pratama", "Medan"},
-        {"K06", "Nadia Putri", "Semarang"}
-    };
-
-    int i = 0;
-    while (i < 6) {
-        if (cariKurir(L, daftarKurir[i].id) == NULL) {
-            insertFirstKurir(L, createKurir(daftarKurir[i]));
-        }
-        i++;
-    }
-
-    int totalDummy = 40;
-    int idx = 1;
-    int jumlahMasuk = 0;
-    while (idx <= totalDummy) {
-        string kodeIdx = (idx < 10) ? ("0" + to_string(idx)) : to_string(idx);
-        string resi = "RESI2026" + kodeIdx;
-        int kIdx = (idx - 1) % 6;
-        string idKurir = daftarKurir[kIdx].id;
-        adrKurir K = cariKurir(L, idKurir);
-
-        if (K != NULL && searchBST(root, resi) == NULL && cariPaket(L, resi) == NULL) {
-            Paket p;
-            p.resi = resi;
-            p.penerima = "Penerima " + kodeIdx;
-            p.alamat = "Jl. Merdeka No. " + to_string(idx * 3) + ", " + daftarKurir[kIdx].wilayah;
-            p.berat = (idx % 5) + 1;
-            p.status = (idx % 3 == 0) ? DIKIRIM : DIPROSES;
-
-            insertLastPaket(K, createPaket(p));
-            insertBST(root, newNode(p.resi, K->info.id, p.status));
-            jumlahMasuk++;
-        }
-        idx++;
-    }
-
-    cout << "Data dummy selesai dimuat (" << jumlahMasuk << " paket baru ditambahkan)." << endl;
 }
 
 int main() {
@@ -200,21 +160,13 @@ int main() {
                 if (P == NULL) {
                     cout << "Paket tidak ditemukan." << endl;
                 } else {
-                    if (lanjutStatus(P)) {
-                        if (P->info.status == DITERIMA) {
-                            adrNode n = searchBST(root, resi);
-                            if (n != NULL) {
-                                n->status = DITERIMA;
-                            }
-                            hapusPaket(P);
+                    int statusSebelum = P->info.status;
+                    if (lanjutStatus(L, root, resi)) {
+                        if (statusSebelum + 1 == DITERIMA) {
                             cout << "Paket berstatus Diterima: jumlahDiterima bertambah dan paket dihapus dari daftar kurir." << endl;
                         } else {
-                            adrNode n = searchBST(root, resi);
-                            if (n != NULL) {
-                                n->status = P->info.status;
-                            }
                             cout << "Status berhasil diperbarui menjadi: "
-                                 << namaStatus(P->info.status) << endl;
+                                 << namaStatus(statusSebelum + 1) << endl;
                         }
                     } else {
                         cout << "Paket sudah berstatus Diterima (tidak bisa naik lagi)." << endl;
@@ -236,16 +188,10 @@ int main() {
                 string idKurir;
                 cout << "Masukkan ID Kurir yang akan dihapus: ";
                 getline(cin, idKurir);
-                adrKurir K = cariKurir(L, idKurir);
-                if (K == NULL) {
+                if (cariKurir(L, idKurir) == NULL) {
                     cout << "Kurir tidak ditemukan." << endl;
                 } else {
-                    adrPaket P = K->firstPaket;
-                    while (P != NULL) {
-                        deleteBST(root, P->info.resi);
-                        P = P->next;
-                    }
-                    hapusKurir(L, K);
+                    hapusKurir(L, root, idKurir);
                     cout << "Kurir beserta seluruh paketnya berhasil dihapus." << endl;
                 }
             } else if (pilihan == 10) {
@@ -270,7 +216,8 @@ int main() {
                     cout << "PostOrder   : "; postOrder(root); cout << endl;
                 }
             } else if (pilihan == 13) {
-                muatDataDummy(L, root);
+                isiDummy(L, root);
+                cout << "Data dummy berhasil dimuat (6 kurir, 40 paket)." << endl;
             } else if (pilihan == 0) {
                 cout << "Keluar dari program." << endl;
                 jalan = false;

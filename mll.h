@@ -136,6 +136,10 @@ bool samaWilayah(string a, string b);
 // F.S. jika tujuan kosong dan sewilayah, semua paket pindah, BST diperbarui, riwayat dicatat
 bool alihkanPaket(ListKurir &L, adrNode root, string idAsal, string idTujuan, ListRiwayat &R);
 
+// I.S. L, root, R terdefinisi
+// F.S. jika resi ada pada kurir asal dan sewilayah dengan tujuan, 1 paket pindah, BST diperbarui, riwayat dicatat
+bool alihkanSatuPaket(ListKurir &L, adrNode root, string idAsal, string idTujuan, string resi, ListRiwayat &R);
+
 // I.S. P terdefinisi
 // F.S. data P tercetak
 void tampilPaket(adrPaket P);

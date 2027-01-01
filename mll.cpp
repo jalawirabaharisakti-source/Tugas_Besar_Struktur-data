@@ -300,6 +300,41 @@ bool alihkanPaket(ListKurir &L, adrNode root, string idAsal, string idTujuan, Li
     return bisa;
 }
 
+// I.S. L, root, R terdefinisi
+// F.S. jika resi ada pada kurir asal dan sewilayah dengan tujuan, 1 paket pindah, BST diperbarui, riwayat dicatat
+bool alihkanSatuPaket(ListKurir &L, adrNode root, string idAsal, string idTujuan, string resi, ListRiwayat &R) {
+    adrKurir asal = cariKurir(L, idAsal);
+    adrKurir tujuan = cariKurir(L, idTujuan);
+    adrPaket P = cariPaket(L, resi);
+    bool bisa = asal != NULL && tujuan != NULL && asal != tujuan
+                && P != NULL && cekRelasi(asal, P)
+                && samaWilayah(asal->info.wilayah, tujuan->info.wilayah);
+    if (bisa) {
+        lepasPaket(asal, P);
+        insertLastPaket(tujuan, P);
+
+        adrNode N = searchBST(root, resi);
+        if (N != NULL) {
+            N->idKurir = idTujuan;
+        }
+
+        adrRiwayat H = new elmRiwayat;
+        H->idAsal = idAsal;
+        H->idTujuan = idTujuan;
+        H->jumlah = 1;
+        H->daftarResi = resi + " ";
+        H->next = NULL;
+
+        if (R.first == NULL) {
+            R.first = H;
+        } else {
+            R.last->next = H;
+        }
+        R.last = H;
+    }
+    return bisa;
+}
+
 // I.S. P terdefinisi
 // F.S. data P tercetak
 void tampilPaket(adrPaket P) {
